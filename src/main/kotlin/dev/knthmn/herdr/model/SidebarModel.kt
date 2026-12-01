@@ -83,30 +83,8 @@ data class Row(
     val canMarkUnread: Boolean
         get() = state == AgentState.IDLE && terminal.status?.state == "done"
 
-    /** The pi session file in the [resume] command, `pi --session '<file>'`. */
-    val sessionFile: String?
-        get() = resume?.let(::sessionFile)
-
     companion object {
         const val SHELL = "shell"
-
-        fun sessionFile(command: String): String? {
-            val rest = command.substringAfter("--session ", "").trimStart()
-            val out = StringBuilder()
-            var quoted = false
-            var i = 0
-            while (i < rest.length) {
-                val c = rest[i]
-                when {
-                    c == '\'' -> quoted = !quoted
-                    c == '\\' && !quoted && i + 1 < rest.length -> out.append(rest[++i])
-                    c.isWhitespace() && !quoted -> break
-                    else -> out.append(c)
-                }
-                i++
-            }
-            return out.toString().takeIf { it.isNotEmpty() }
-        }
     }
 }
 

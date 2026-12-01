@@ -100,7 +100,6 @@ class SidebarActions(private val project: Project, private val selection: () -> 
             add(copyAction("Attach Command") { "hc attach ${it.address}" })
             add(copyAction("Working Directory") { it.cwd.ifEmpty { null } })
             add(copyAction("Resume Command") { it.resume })
-            add(copyAction("Session File") { it.sessionFile })
         }
 
     private val selectInProject =

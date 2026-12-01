@@ -6,6 +6,10 @@
 
 - The plugin needs herdr-core 0.1.23 or later.
 
+### Removed
+
+- Copy > Session File of the sidebar context menu.
+
 ### Fixed
 
 - Sort By > Recent and the time since the last status change no longer move when only the status message changes.
