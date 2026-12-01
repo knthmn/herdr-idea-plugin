@@ -27,7 +27,7 @@ class HcVersionTest {
         assertTrue(HcVersion(0, 1, 10) > HcVersion(0, 1, 9))
         assertTrue(HcVersion(0, 2, 0) > HcVersion(0, 1, 99))
         assertTrue(HcVersion(0, 1, 15) < HcVersion.MINIMUM)
-        assertEquals("0.1.16", HcVersion.MINIMUM.toString())
+        assertEquals("0.1.23", HcVersion.MINIMUM.toString())
     }
 
     @Test

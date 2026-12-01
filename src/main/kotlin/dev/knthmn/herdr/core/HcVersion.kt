@@ -8,7 +8,7 @@ data class HcVersion(val major: Int, val minor: Int, val patch: Int) : Comparabl
 
     companion object {
         /** The oldest herdr-core release that the plugin supports. */
-        val MINIMUM = HcVersion(0, 1, 16)
+        val MINIMUM = HcVersion(0, 1, 23)
 
         /** True when [latest] is newer than [installed] and is not the [skipped] release. */
         fun isUpdate(installed: HcVersion?, latest: HcVersion?, skipped: String = ""): Boolean =

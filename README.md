@@ -7,7 +7,7 @@ An IntelliJ plugin that lists the [herdr-core](https://herdr.dev/core/) terminal
 ## Requirements
 
 - IntelliJ IDEA 2026.2 (build 262) or later.
-- herdr-core (`hc`) 0.1.16 or later. Settings > Tools > Herdr can install and update it.
+- herdr-core (`hc`) 0.1.23 or later. Settings > Tools > Herdr can install and update it.
 - Optional: an agent integration that writes [labels](#labels-and-agent-integrations). Without one, Resume and session titles do not work, and the plugin shows only the blocked states that the agent reports to core.
 - Rust (`cargo`), to build the `herdr-attach` helper.
 

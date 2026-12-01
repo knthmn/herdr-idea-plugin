@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Changed
+
+- The plugin needs herdr-core 0.1.23 or later.
+
 ### Fixed
 
 - A herdr-core started by the plugin gets the login shell environment, not the IDE's. Before, with an IDE opened from the Dock, its terminals had only the system PATH.
