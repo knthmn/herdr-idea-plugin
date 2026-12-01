@@ -153,8 +153,7 @@ class HcClient(private val cs: CoroutineScope) {
                                 ?.contentOrNull ?: "no result")
                     )
             }
-            method == "event" && params != null && table != null ->
-                table.apply(params, System.currentTimeMillis())
+            method == "event" && params != null && table != null -> table.apply(params)
             method == "missed" && params != null -> {
                 val snapshot = params["snapshot"] as? JsonObject ?: params
                 TerminalTable.fromSnapshot(snapshot) ?: table

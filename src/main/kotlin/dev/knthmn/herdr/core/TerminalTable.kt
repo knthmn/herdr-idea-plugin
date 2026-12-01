@@ -21,7 +21,7 @@ class TerminalTable private constructor(val seq: Long, private val raw: Map<Stri
         }
     }
 
-    fun apply(event: JsonObject, nowMs: Long): TerminalTable {
+    fun apply(event: JsonObject): TerminalTable {
         val eventSeq = event["seq"]?.jsonPrimitive?.longOrNull ?: return this
         val address = event["terminal"]?.jsonPrimitive?.contentOrNull
         val type = event["type"]?.jsonPrimitive?.contentOrNull
@@ -33,16 +33,15 @@ class TerminalTable private constructor(val seq: Long, private val raw: Map<Stri
             "removed" -> next.remove(address)
             else -> {
                 val current = next[address]
-                if (current != null) next[address] = JsonObject(current + delta(type, data, nowMs))
+                if (current != null) next[address] = JsonObject(current + delta(type, data))
             }
         }
         return TerminalTable(eventSeq, next)
     }
 
-    private fun delta(type: String?, data: JsonObject, nowMs: Long): Map<String, JsonElement> =
+    private fun delta(type: String?, data: JsonObject): Map<String, JsonElement> =
         when (type) {
             "foreground" -> mapOf("foreground" to data)
-            "status" -> data + ("status_ms" to JsonPrimitive(nowMs))
             "finished" -> data + ("state" to JsonPrimitive("finished"))
             else -> data
         }
