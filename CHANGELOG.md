@@ -9,7 +9,7 @@
 ### Fixed
 
 - Sort By > Recent and the time since the last status change no longer move when only the status message changes.
-- A herdr-core started by the plugin gets the login shell environment, not the IDE's. Before, with an IDE opened from the Dock, its terminals had only the system PATH.
+- A herdr-core started by the plugin gives its terminals the login shell environment, not the IDE's. Before, with an IDE opened from the Dock, its terminals had only the system PATH.
 
 ## [0.2.0] - 2026-11-09
 

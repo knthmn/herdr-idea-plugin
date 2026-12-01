@@ -106,7 +106,7 @@ class HcCommands {
 
     private fun start(command: List<String>): Process =
         try {
-            HcProcess.builder(command)
+            ProcessBuilder(command)
                 .apply {
                     environment()["TERM_PROGRAM"] = TERM_PROGRAM
                     environment().remove("TERM_PROGRAM_VERSION")

@@ -97,7 +97,7 @@ class HcClient(private val cs: CoroutineScope) {
 
     private suspend fun connect(hc: Path, job: Job): String = coroutineScope {
         val process =
-            HcProcess.builder(listOf(hc.toString(), "connect"))
+            ProcessBuilder(hc.toString(), "connect")
                 .redirectError(ProcessBuilder.Redirect.DISCARD)
                 .start()
         val watcher =
