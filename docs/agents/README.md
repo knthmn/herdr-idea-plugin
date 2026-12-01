@@ -1,22 +1,21 @@
 # Agent integrations
 
-The plugin reads three terminal labels: `resume`, `title` and `blocked`. These are the default keys in the Labels group of Settings > Tools > Herdr. An agent does not write them itself, so each agent needs a small integration that calls `hc label $HC_TERMINAL_ID key=value`. See [Labels](../../README.md#labels-and-agent-integrations) for what the plugin does with each label.
+The plugin reads two terminal labels: `title` and `blocked`. These are the default keys in the Labels group of Settings > Tools > Herdr. An agent does not write them itself, so each agent needs a small integration that calls `hc label $HC_TERMINAL_ID key=value`. See [Labels](../../README.md#labels-and-agent-integrations) for what the plugin does with each label.
 
-| Agent | Files | `resume` | `title` | `blocked` | Checked |
-|---|---|---|---|---|---|
-| pi | [`pi/`](pi/) | `pi --session '<file>'` | Session name | Open `ask_user_question` | pi 1.4.0 |
-| Claude Code | [`claude-code/`](claude-code/) | `cd '<cwd>' && claude --resume <id>` | Custom session title | Open `AskUserQuestion`, permission prompt | No |
-| Codex CLI | [`codex/`](codex/) | `cd '<cwd>' && codex resume <id>` | Thread name | Approval prompt | No |
-| OpenCode | [`opencode/`](opencode/) | `cd '<dir>' && opencode --session <id>` | Session title | Open question, permission prompt | No |
+| Agent | Files | `title` | `blocked` | Checked |
+|---|---|---|---|---|
+| pi | [`pi/`](pi/) | Session name | Open `ask_user_question` | pi 1.4.0 |
+| Claude Code | [`claude-code/`](claude-code/) | Custom session title | Open `AskUserQuestion`, permission prompt | No |
+| Codex CLI | [`codex/`](codex/) | Thread name | Approval prompt | No |
+| OpenCode | [`opencode/`](opencode/) | Session title | Open question, permission prompt | No |
 
 - All integrations do nothing outside a herdr-core terminal (no `HC_TERMINAL_ID`). They look for `hc` on `PATH`, then at `~/.local/bin/hc`.
 - The Claude Code, Codex and OpenCode examples follow the hook documentation of Claude Code 2.1, Codex CLI 0.163 and OpenCode 1.19. They were not run against these agents.
-- The `resume` command starts with `cd`, because these agents find a session by its folder. Resume types the command into the terminal's shell, or runs it in a new terminal when the old one is finished.
 - The Claude Code and Codex scripts need `jq`.
 
 ## Check an integration
 
-1. Start the agent with `hc run --bg --name probe <agent>`, then run `hc get probe`. `labels` contains `resume`.
+1. Start the agent with `hc run --bg --name probe <agent>`, then run `hc get probe`.
 2. Name the session. `labels.title` holds the name. For Claude Code and Codex, the name shows after the next prompt.
 3. Make the agent ask a question or wait for an approval. `labels.blocked` holds the question. It is empty again after the answer.
 
@@ -62,6 +61,6 @@ cp docs/agents/opencode/hc-labels.ts ~/.config/opencode/plugins/
 
 OpenCode loads the plugin at the next start.
 
-- **One server, many sessions:** the plugin runs in the OpenCode server and sees the events of all its sessions. `resume` and `title` follow the last top-level session that was created, changed or selected in the TUI. Subagent sessions are ignored.
+- **One server, many sessions:** the plugin runs in the OpenCode server and sees the events of all its sessions. `title` follows the last top-level session that was created, changed or selected in the TUI. Subagent sessions are ignored.
 - **Separate server:** with `opencode serve` and `opencode attach`, the plugin runs in the server's process. It writes the labels on the terminal that runs `opencode serve`, not on the terminal of the TUI.
 - **`blocked`:** `question.asked` and `permission.asked` set it. A reply, a rejection or `session.idle` clears it.

@@ -51,11 +51,6 @@ object Launchers {
             listOf(shell, "-lic", "command \$argv[2..]; exec \$argv[1] -li", shell) + argv
         else listOf(shell, "-lic", "\"\$@\"; exec \"\$0\" -li", shell) + argv
 
-    /** A command [line] in an interactive login shell that stays open after it exits. */
-    fun wrapLine(line: String, shell: String = shell()): List<String> =
-        if (isFish(shell)) listOf(shell, "-lic", "eval \$argv[2]; exec \$argv[1] -li", shell, line)
-        else listOf(shell, "-lic", "eval \"\$1\"; exec \"\$0\" -li", shell, line)
-
     private fun isFish(shell: String) = shell.substringAfterLast('/') == "fish"
 
     fun isInstalled(command: String, path: String): Boolean =

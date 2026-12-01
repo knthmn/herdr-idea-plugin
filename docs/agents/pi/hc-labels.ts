@@ -1,11 +1,6 @@
 /**
- * hc-labels: writes `resume` and `title` labels on the herdr-core terminal that runs this pi.
- *
- * - resume: a shell command that reopens this session, `pi --session '<file>'`.
- * - title: the session name.
- *
- * Other hc clients (for example the Herdr IntelliJ plugin) read them. Labels stay after pi
- * ends, so a client can resume the session when the terminal comes back as a shell or finished.
+ * hc-labels: writes the session name as the `title` label on the herdr-core terminal that runs
+ * this pi. Other hc clients (for example the Herdr IntelliJ plugin) read it.
  * Outside an hc terminal (no HC_TERMINAL_ID) it does nothing.
  */
 
@@ -14,9 +9,7 @@ import { accessSync, constants } from "node:fs";
 import { homedir } from "node:os";
 import { delimiter, join } from "node:path";
 
-import type { ExtensionAPI, ExtensionContext } from "@earendil-works/pi-coding-agent";
-
-const quote = (s: string) => `'${s.replace(/'/g, `'\\''`)}'`;
+import type { ExtensionAPI } from "@earendil-works/pi-coding-agent";
 
 function findHc(): string | undefined {
   const dirs = (process.env.PATH ?? "").split(delimiter).filter(Boolean);
@@ -35,20 +28,15 @@ export default function (pi: ExtensionAPI) {
   const hc = findHc();
   if (!hc) return;
 
-  let written: Record<string, string> = {};
+  let written: string | undefined;
 
-  const write = (ctx: ExtensionContext) => {
-    const file = ctx.sessionManager.getSessionFile();
-    const next = {
-      resume: file ? `pi --session ${quote(file)}` : "",
-      title: pi.getSessionName() ?? "",
-    };
-    const changed = Object.entries(next).filter(([k, v]) => written[k] !== v);
-    if (changed.length === 0) return;
-    written = { ...written, ...Object.fromEntries(changed) };
-    execFile(hc, ["label", terminal, ...changed.map(([k, v]) => `${k}=${v}`)], () => {});
+  const write = () => {
+    const title = pi.getSessionName() ?? "";
+    if (title === written) return;
+    written = title;
+    execFile(hc, ["label", terminal, `title=${title}`], () => {});
   };
 
-  pi.on("session_start", async (_e, ctx) => write(ctx));
-  pi.on("session_info_changed", async (_e, ctx) => write(ctx));
+  pi.on("session_start", async () => write());
+  pi.on("session_info_changed", async () => write());
 }

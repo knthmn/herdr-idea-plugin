@@ -24,7 +24,7 @@ object HcInstaller {
             try {
                 HttpRequests.request(SCRIPT_URL).saveToFile(script, indicator)
             } catch (e: IOException) {
-                throw HcException("download", "Cannot download $SCRIPT_URL: ${e.message}", e)
+                throw HcException("Cannot download $SCRIPT_URL: ${e.message}", e)
             }
             indicator.text = "Running the herdr-core installer"
             val command =
@@ -42,16 +42,15 @@ object HcInstaller {
 
     private fun failure(output: ProcessOutput): HcException? =
         when {
-            output.isCancelled -> HcException("cancelled", "The install was cancelled")
-            output.isTimeout -> HcException("timeout", "The installer did not finish")
+            output.isCancelled -> HcException("The install was cancelled")
+            output.isTimeout -> HcException("The installer did not finish")
             output.exitCode != 0 ->
                 HcException(
-                    "exit",
                     (output.stderrLines + output.stdoutLines)
                         .filter { it.isNotBlank() }
                         .takeLast(ERROR_LINES)
                         .joinToString("\n")
-                        .ifEmpty { "The installer exited ${output.exitCode}" },
+                        .ifEmpty { "The installer exited ${output.exitCode}" }
                 )
             else -> null
         }

@@ -96,8 +96,6 @@ class ProjectSidebar(private val project: Project, cs: CoroutineScope) {
             it.address == address
         }
 
-    fun isLive(address: String): Boolean = terminal(address)?.finished == false
-
     /** Redraws the editor tabs whose icon or status changed. */
     private fun refreshTabs(state: SidebarState) {
         val next =

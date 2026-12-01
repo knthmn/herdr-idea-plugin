@@ -33,7 +33,7 @@ private fun describe(rows: List<Row>): String {
     return if (children > 0) "$subject and $children child terminals" else subject
 }
 
-/** New, resume, finish, delete and label changes for hc terminals, from the sidebar. */
+/** New, finish, delete and label changes for hc terminals, from the sidebar. */
 @Service(Service.Level.PROJECT)
 class SessionActions(private val project: Project, private val cs: CoroutineScope) {
     private val hc = HcCommands.getInstance()
@@ -54,41 +54,11 @@ class SessionActions(private val project: Project, private val cs: CoroutineScop
         cs.launch {
             report("Cannot start ${agent?.program?.name ?: "a terminal"}") {
                 if (agent != null && !agent.installed) {
-                    throw HcException("not_installed", "${agent.run.first()} is not on PATH")
+                    throw HcException("${agent.run.first()} is not on PATH")
                 }
                 val argv = agent?.let { Launchers.wrap(it.run) } ?: Launchers.terminal()
-                open(hc.run(argv, cwd, keep = true))
+                open(hc.run(argv, cwd))
             }
-        }
-    }
-
-    /**
-     * Runs the row's `resume` command: typed into the shell that now holds the terminal, or in a
-     * new terminal that replaces a finished one. Then opens the terminal.
-     */
-    fun resume(row: Row) {
-        val command = row.resume ?: return
-        val t = row.terminal
-        guarded(row, "Cannot resume ${row.label}") {
-            if (!t.finished) {
-                open(row.address)
-                hc.keys(row.address, "ctrl+u")
-                hc.send(row.address, command)
-                return@guarded
-            }
-            val parent = t.parent?.takeIf { ProjectSidebar.getInstance(project).isLive(it) }
-            val labels = t.labels.filterKeys { !it.startsWith("herdr.") }
-            val argv = Launchers.wrapLine(command)
-            val cwd = t.foreground?.cwd?.takeIf { it.isNotEmpty() } ?: t.cwd
-            val address =
-                try {
-                    hc.run(argv, cwd, t.name, t.keep, labels, parent, !t.dieWithParent)
-                } catch (e: HcException) {
-                    if (e.kind != "name_taken") throw e
-                    hc.run(argv, cwd, null, t.keep, labels, parent, !t.dieWithParent)
-                }
-            hc.rm(row.address)
-            open(address)
         }
     }
 

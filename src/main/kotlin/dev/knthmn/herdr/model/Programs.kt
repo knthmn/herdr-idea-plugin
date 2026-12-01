@@ -69,7 +69,6 @@ object Programs {
 
     private fun fromArgv(argv: List<String>): Program {
         if (isShellWrapper(argv)) return fromArgv(argv.drop(SHELL_WRAPPER_WORDS))
-        if (isLineWrapper(argv)) return fromArgv(lastCommand(argv.last()))
         val first =
             argv.firstOrNull()?.let(::base) ?: return shown(Row.SHELL, entry(Row.SHELL), null)
         val match = (if (first in table.interpreters) scriptTarget(argv) else null) ?: find(first)
@@ -105,28 +104,6 @@ object Programs {
             argv[1].endsWith("c") &&
             ("\"$@\"" in argv[2] || argv[2].startsWith("command \$argv[2..]; exec \$argv[1] -"))
 
-    /**
-     * The plugin resumes a command line in the person's shell: `zsh -lic 'eval "$1"; exec "$0" -li'
-     * zsh <line>` or `fish -lic 'eval $argv[2]; exec $argv[1] -li' fish <line>`.
-     */
-    private fun isLineWrapper(argv: List<String>): Boolean =
-        argv.size == SHELL_WRAPPER_WORDS + 1 &&
-            base(argv[0]) in table.shells &&
-            argv[1].startsWith("-") &&
-            argv[1].endsWith("c") &&
-            argv[2].startsWith("eval ") &&
-            argv.last().isNotBlank()
-
-    /** The words of the last command in a shell [line], without `VAR=value` words before it. */
-    private fun lastCommand(line: String): List<String> =
-        line
-            .split(COMMAND_SEPARATOR)
-            .map(String::trim)
-            .lastOrNull { it.isNotEmpty() }
-            ?.split(WHITESPACE)
-            ?.dropWhile { it.matches(ASSIGNMENT) }
-            .orEmpty()
-
     private fun find(name: String): Pair<String, ProgramEntry>? {
         val lower = name.lowercase()
         return table.programs.entries
@@ -155,7 +132,4 @@ object Programs {
 
     private const val SHELL_WRAPPER_WORDS = 4
     private const val EXE = ".exe"
-    private val WHITESPACE = Regex("\\s+")
-    private val COMMAND_SEPARATOR = Regex("&&|\\|\\||;")
-    private val ASSIGNMENT = Regex("[A-Za-z_][A-Za-z0-9_]*=.*")
 }

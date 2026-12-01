@@ -17,11 +17,9 @@ import kotlinx.coroutines.flow.asStateFlow
 class HerdrSettingsState : BaseState() {
     var hcPath by string("")
     var defaultAgent by string("")
-    var resumeLabel by key(LabelKeys.DEFAULT.resume)
-    var titleLabel by key(LabelKeys.DEFAULT.title)
-    var blockedLabel by key(LabelKeys.DEFAULT.blocked)
+    var titleLabel by key("title")
+    var blockedLabel by key("blocked")
     var confirmEnd by property(true)
-    var resumeOnClick by property(true)
     var showLocation by property(true)
     var showAge by property(true)
     var groupByFolder by property(false)
@@ -59,12 +57,6 @@ class HerdrSettings : SimplePersistentStateComponent<HerdrSettingsState>(HerdrSe
             state.defaultAgent = value
         }
 
-    var resumeLabel: String
-        get() = state.resumeLabel
-        set(value) {
-            state.resumeLabel = value.trim()
-        }
-
     var titleLabel: String
         get() = state.titleLabel
         set(value) {
@@ -81,12 +73,6 @@ class HerdrSettings : SimplePersistentStateComponent<HerdrSettingsState>(HerdrSe
         get() = state.confirmEnd
         set(value) {
             state.confirmEnd = value
-        }
-
-    var resumeOnClick: Boolean
-        get() = state.resumeOnClick
-        set(value) {
-            state.resumeOnClick = value
         }
 
     var showLocation: Boolean
@@ -152,7 +138,7 @@ class HerdrSettings : SimplePersistentStateComponent<HerdrSettingsState>(HerdrSe
         }
 
     val labelKeys: LabelKeys
-        get() = LabelKeys(resumeLabel, titleLabel, blockedLabel)
+        get() = LabelKeys(titleLabel, blockedLabel)
 
     override fun loadState(state: HerdrSettingsState) {
         super.loadState(state)

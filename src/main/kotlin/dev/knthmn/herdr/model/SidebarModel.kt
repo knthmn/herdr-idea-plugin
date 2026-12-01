@@ -36,20 +36,13 @@ data class FolderGroup(
 data class Root(val path: Path, val branch: String? = null)
 
 /** The terminal labels that the plugin reads. An empty key turns its feature off. */
-data class LabelKeys(val resume: String = "", val title: String = "", val blocked: String = "") {
-    fun resumeOf(t: Terminal): String? = value(t, resume)
-
+data class LabelKeys(val title: String = "", val blocked: String = "") {
     fun titleOf(t: Terminal): String? = value(t, title)
 
     fun blockedOf(t: Terminal): String? = value(t, blocked)
 
     private fun value(t: Terminal, key: String): String? =
         key.takeIf { it.isNotBlank() }?.let { t.labels[it] }?.takeIf { it.isNotBlank() }
-
-    companion object {
-        /** The keys that the example agent integrations in docs/ write. */
-        val DEFAULT = LabelKeys("resume", "title", "blocked")
-    }
 }
 
 data class Row(
@@ -63,18 +56,11 @@ data class Row(
     val sinceMs: Long?,
     val children: List<Row>,
     val terminal: Terminal,
-    val resume: String? = null,
     val liveDescendants: Int = 0,
     val keys: LabelKeys = LabelKeys(),
 ) {
     val finished: Boolean
         get() = terminal.finished
-
-    /** The agent is gone and a shell holds the terminal, or the terminal finished. */
-    val canResume: Boolean
-        get() =
-            resume != null &&
-                (finished || (program.key == SHELL && terminal.status?.state.isNullOrEmpty()))
 
     val hasBlockedLabel: Boolean
         get() = keys.blockedOf(terminal) != null
@@ -252,7 +238,6 @@ data class SidebarModel(
                     sinceMs = if (t.finished) t.finishedMs else t.statusMs ?: t.createdMs,
                     children = children,
                     terminal = t,
-                    resume = keys.resumeOf(t),
                     liveDescendants = ending(t),
                     keys = keys,
                 )

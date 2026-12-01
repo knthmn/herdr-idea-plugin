@@ -66,13 +66,6 @@ class HerdrConfigurable : BoundConfigurable("Herdr") {
                     .comment("Started by the first button of the sidebar toolbar.")
             }
             row {
-                checkBox("Double-click or Enter on a resumable row resumes it")
-                    .bindSelected(settings::resumeOnClick)
-                    .comment(
-                        "When off, it opens a live terminal and does nothing for a finished one."
-                    )
-            }
-            row {
                 checkBox("Confirm before Finish and Delete").bindSelected(settings::confirmEnd)
             }
         }
@@ -96,11 +89,8 @@ class HerdrConfigurable : BoundConfigurable("Herdr") {
                 comment(
                     "Terminal label keys that the plugin reads. Leave a key empty to turn " +
                         "its feature off. The agent integrations in docs/ write the default " +
-                        "keys <code>resume</code>, <code>title</code> and <code>blocked</code>."
+                        "keys <code>title</code> and <code>blocked</code>."
                 )
-            }
-            row("Resume command:") {
-                textField().bindText(settings::resumeLabel).comment("The command that Resume runs.")
             }
             row("Title:") {
                 textField().bindText(settings::titleLabel).comment("The row and tab name.")

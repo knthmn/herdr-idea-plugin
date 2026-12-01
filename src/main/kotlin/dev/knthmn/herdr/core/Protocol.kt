@@ -23,7 +23,6 @@ data class Terminal(
     @SerialName("status_ms") val statusMs: Long? = null,
     @SerialName("created_ms") val createdMs: Long? = null,
     val labels: Map<String, String> = emptyMap(),
-    val keep: Boolean = false,
     @SerialName("die_with_parent") val dieWithParent: Boolean = false,
     @SerialName("exit_code") val exitCode: Int? = null,
     val signal: Int? = null,

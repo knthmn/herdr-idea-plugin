@@ -1,8 +1,7 @@
 #!/usr/bin/env bash
-# hc-labels for Codex CLI: writes `resume`, `title` and `blocked` labels on the herdr-core
+# hc-labels for Codex CLI: writes `title` and `blocked` labels on the herdr-core
 # terminal that runs this Codex. Register it for the hook events in ~/.codex/hooks.json.
 #
-# - resume: `cd '<cwd>' && codex resume <session id>`.
 # - title: the thread name from $CODEX_HOME/session_index.jsonl, when Codex has written one.
 # - blocked: the tool call that waits for approval.
 #
@@ -28,10 +27,8 @@ while IFS= read -r line; do labels+=("$line"); done < <(jq -r --arg name "$name"
     + ((.tool_input.command // "") | if type == "array" then join(" ") else . end
        | if . == "" then "" else ": \(.)" end);
   (
-    if .hook_event_name == "SessionStart" then
-      ["resume=cd \(.cwd | @sh) && codex resume \(.session_id)", "blocked="] + title
-    elif .hook_event_name == "PermissionRequest" then ["blocked=\(approval | clean)"]
-    elif .hook_event_name == "UserPromptSubmit" or .hook_event_name == "Stop" then ["blocked="] + title
+    if .hook_event_name == "PermissionRequest" then ["blocked=\(approval | clean)"]
+    elif .hook_event_name == "SessionStart" or .hook_event_name == "UserPromptSubmit" or .hook_event_name == "Stop" then ["blocked="] + title
     else ["blocked="]
     end
   )[]

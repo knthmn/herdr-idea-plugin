@@ -43,26 +43,4 @@ class LaunchersTest {
     fun `broken overrides are ignored`() {
         assertEquals(emptyMap(), Launchers.parseOverrides("{not json"))
     }
-
-    @Test
-    fun `wrapLine runs the line in a login shell and shows its program`() {
-        val line = "pi --session '/a b'"
-        assertEquals(
-            listOf("/bin/fish", "-lic", "eval \$argv[2]; exec \$argv[1] -li", "/bin/fish", line),
-            Launchers.wrapLine(line, "/bin/fish"),
-        )
-        assertEquals(
-            listOf("/bin/zsh", "-lic", "eval \"\$1\"; exec \"\$0\" -li", "/bin/zsh", line),
-            Launchers.wrapLine(line, "/bin/zsh"),
-        )
-        assertEquals("pi", Programs.of(null, Launchers.wrapLine(line, "/bin/fish")).key)
-        assertEquals("pi", Programs.of(null, Launchers.wrapLine(line, "/bin/zsh")).key)
-        assertEquals(Row.SHELL, Programs.of(null, listOf("/bin/fish", "-li")).key)
-        val claude = "cd '/a b' && FOO=1 claude --resume x"
-        assertEquals("claude", Programs.of(null, Launchers.wrapLine(claude, "/bin/zsh")).key)
-        assertEquals(
-            "claude",
-            Programs.of(null, Launchers.wrapLine("claude -r x;", "/bin/zsh")).key,
-        )
-    }
 }

@@ -1,10 +1,8 @@
 /**
- * hc-labels for OpenCode: writes `resume`, `title` and `blocked` labels on the herdr-core
+ * hc-labels for OpenCode: writes `title` and `blocked` labels on the herdr-core
  * terminal that runs this OpenCode.
  *
- * - resume: `cd '<dir>' && opencode --session <id>` for the last root session that was created,
- *   updated or selected.
- * - title: the title of that session.
+ * - title: the title of the last root session that was created, updated or selected.
  * - blocked: the first question of an open question, or the permission that waits for approval.
  *
  * Outside an hc terminal (no HC_TERMINAL_ID) it does nothing.
@@ -19,7 +17,6 @@ import type { Plugin } from "@opencode-ai/plugin";
 
 const MAX_LENGTH = 120;
 
-const quote = (s: string) => `'${s.replace(/'/g, `'\\''`)}'`;
 const clean = (s: string) => s.replace(/\s+/g, " ").trim().slice(0, MAX_LENGTH);
 
 function findHc(): string | undefined {
@@ -33,7 +30,7 @@ function findHc(): string | undefined {
   return undefined;
 }
 
-export const HcLabels: Plugin = async ({ directory }) => {
+export const HcLabels: Plugin = async () => {
   const terminal = process.env.HC_TERMINAL_ID;
   const hc = terminal ? findHc() : undefined;
   if (!terminal || !hc) return {};
@@ -50,11 +47,7 @@ export const HcLabels: Plugin = async ({ directory }) => {
     execFile(hc, ["label", terminal, ...changed.map(([k, v]) => `${k}=${v}`)], () => {});
   };
 
-  const writeSession = () =>
-    write({
-      resume: current ? `cd ${quote(directory)} && opencode --session ${current}` : "",
-      title: titles.get(current) ?? "",
-    });
+  const writeSession = () => write({ title: titles.get(current) ?? "" });
 
   const writeBlocked = () => write({ blocked: [...open.values()].at(-1) ?? "" });
 

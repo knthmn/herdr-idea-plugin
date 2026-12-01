@@ -19,7 +19,7 @@ A program that checks the identity once at start sends the same output to every 
 | A kitty-capable client (`ghostty`, `kitty`, `herdr`) | kitty graphics | empty space | images |
 
 - The plugin cannot change the identity of terminals it did not start.
-- Starting the program again in the same terminal does not help. To give a session the plugin's identity, exit the program, Finish the terminal, then Resume it. Resume of a finished terminal starts a new terminal through the plugin.
+- Starting the program again in the same terminal does not help. To give a session the plugin's identity, start it in a new terminal from the plugin.
 
 **Example with pi:** pi picks its image protocol from `TERM_PROGRAM` and similar variables when it starts, and does not query the terminal. A pi session started from the plugin shows text everywhere. A pi session started with the identity `ghostty` shows empty rows in IntelliJ where the images are.
 

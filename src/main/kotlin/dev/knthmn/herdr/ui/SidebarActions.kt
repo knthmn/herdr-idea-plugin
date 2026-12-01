@@ -41,14 +41,6 @@ class SidebarActions(private val project: Project, private val selection: () -> 
     private val newDefault = NewDefaultSession()
     private val newSession: ActionGroup = NewSessionGroup()
 
-    private val resume =
-        rowAction(
-            "Resume",
-            "Run the session's resume command",
-            AllIcons.Actions.Resume,
-            { it.canResume },
-            { rows -> rows.forEach(sessions::resume) },
-        )
     private val finish =
         rowAction(
             "Finish",
@@ -99,7 +91,6 @@ class SidebarActions(private val project: Project, private val selection: () -> 
             add(copyAction("Address") { it.address })
             add(copyAction("Attach Command") { "hc attach ${it.address}" })
             add(copyAction("Working Directory") { it.cwd.ifEmpty { null } })
-            add(copyAction("Resume Command") { it.resume })
         }
 
     private val selectInProject =
@@ -157,7 +148,6 @@ class SidebarActions(private val project: Project, private val selection: () -> 
             newDefault,
             newSession,
             Separator.create(),
-            resume,
             finish,
             delete,
             refresh,
@@ -167,7 +157,6 @@ class SidebarActions(private val project: Project, private val selection: () -> 
 
     fun popup(): ActionGroup =
         DefaultActionGroup(
-            resume,
             finish,
             delete,
             Separator.create(),

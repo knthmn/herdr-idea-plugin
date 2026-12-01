@@ -11,7 +11,7 @@ import kotlin.test.assertTrue
 
 class SidebarModelTest {
     private val root = listOf(Root(Path.of("/work/app")))
-    private val keys = LabelKeys("resume", "title", "blocked")
+    private val keys = LabelKeys("title", "blocked")
 
     private fun build(
         terminals: List<Terminal>,
@@ -184,7 +184,7 @@ class SidebarModelTest {
                 listOf(
                     t("t1", cwd = "/work/app"),
                     t("t2", parent = "t1", cwd = "/tmp", finished = 1),
-                    t("t3", cwd = "/work/app", finished = 2, labels = mapOf("resume" to "pi -c")),
+                    t("t3", cwd = "/work/app", finished = 2),
                     t("t4", parent = "t3", cwd = "/tmp"),
                 ),
                 root,
@@ -193,34 +193,6 @@ class SidebarModelTest {
         assertEquals(emptyList(), model.rows.single { it.address == "t1" }.children)
         assertEquals(listOf("t3", "t2"), model.finished.map { it.address })
         assertEquals(AgentState.FINISHED, model.finished.first().state)
-        assertTrue(model.finished.first().canResume)
-        assertFalse(model.finished[1].canResume)
-    }
-
-    @Test
-    fun `resume needs a shell when live`() {
-        val model =
-            build(
-                listOf(
-                    t(
-                        "shell",
-                        cwd = "/work/app",
-                        argv = listOf("fish", "-l"),
-                        labels = mapOf("resume" to "pi"),
-                        since = 2,
-                    ),
-                    t(
-                        "agent",
-                        cwd = "/work/app",
-                        fg = "/work/app",
-                        state = "idle",
-                        labels = mapOf("resume" to "pi"),
-                        since = 1,
-                    ),
-                ),
-                root,
-            )
-        assertEquals(listOf(true, false), model.rows.map { it.canResume })
     }
 
     @Test
@@ -283,7 +255,7 @@ class SidebarModelTest {
 
     @Test
     fun `empty label keys turn the label features off`() {
-        val labels = mapOf("resume" to "pi", "title" to "Fixing x", "blocked" to "Pick one")
+        val labels = mapOf("title" to "Fixing x", "blocked" to "Pick one")
         val model =
             build(
                 listOf(
@@ -302,7 +274,6 @@ class SidebarModelTest {
         val row = model.rows.single()
         assertEquals("review", row.label)
         assertEquals(AgentState.RUNNING, row.state)
-        assertEquals(null, row.resume)
         assertFalse(row.hasBlockedLabel)
     }
 

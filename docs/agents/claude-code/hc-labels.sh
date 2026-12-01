@@ -1,8 +1,7 @@
 #!/usr/bin/env bash
-# hc-labels for Claude Code: writes `resume`, `title` and `blocked` labels on the herdr-core
+# hc-labels for Claude Code: writes `title` and `blocked` labels on the herdr-core
 # terminal that runs this Claude Code. Register it for the hook events in settings.json.
 #
-# - resume: `cd '<cwd>' && claude --resume <session id>`.
 # - title: the custom session title (--name, /rename), when one is set.
 # - blocked: the first question of an open AskUserQuestion, or the tool that waits for approval.
 #
@@ -21,9 +20,8 @@ while IFS= read -r line; do labels+=("$line"); done < <(jq -r '
     + ((.tool_input.command // .tool_input.file_path // "") | if . == "" then "" else ": \(.)" end);
   def ask: if .tool_name == "AskUserQuestion" then question else approval end | clean;
   (
-    if .hook_event_name == "SessionStart" then
-      ["resume=cd \(.cwd | @sh) && claude --resume \(.session_id)", "blocked="] + title
-    elif .hook_event_name == "UserPromptSubmit" then ["blocked="] + title
+    if .hook_event_name == "SessionStart" or .hook_event_name == "UserPromptSubmit" then
+      ["blocked="] + title
     elif .hook_event_name == "PreToolUse" then
       if .tool_name == "AskUserQuestion" then ["blocked=\(ask)"] else [] end
     elif .hook_event_name == "PermissionRequest" then ["blocked=\(ask)"]

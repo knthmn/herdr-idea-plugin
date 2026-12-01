@@ -9,6 +9,7 @@
 ### Removed
 
 - Copy > Session File of the sidebar context menu.
+- Resume (toolbar, context menu, double-click and Enter), Copy > Resume Command, the Resume command label key and the setting for double-click. After a reboot or a core restart, herdr-core brings back the agent of a kept terminal if the agent supports OSC 7577.
 
 ### Fixed
 

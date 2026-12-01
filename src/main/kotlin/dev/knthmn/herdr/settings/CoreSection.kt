@@ -163,7 +163,7 @@ internal class CoreSection(private val settings: HerdrSettings) {
         object : Task.Backgroundable(null, "Installing herdr-core", true) {
                 override fun run(indicator: ProgressIndicator) {
                     var result: Result<String> =
-                        Result.failure(HcException("cancelled", "The install was cancelled"))
+                        Result.failure(HcException("The install was cancelled"))
                     try {
                         result =
                             try {

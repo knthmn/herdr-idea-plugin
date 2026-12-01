@@ -8,11 +8,11 @@
         <ul>
             <li>Shows the terminals of the project folder, its git worktrees and extra folders.</li>
             <li>Shows child terminals under their parent, and finished terminals in a separate group.</li>
-            <li>Starts, resumes, finishes and deletes sessions from the toolbar.</li>
+            <li>Starts, finishes and deletes sessions from the toolbar.</li>
             <li>Groups the rows by folder or worktree branch, and sorts them by recent change or by status.</li>
         </ul>
         <p>Needs herdr-core 0.1.23 or later. Settings | Tools | Herdr can install it.
-        Resume, session titles and some blocked states need an agent integration that writes terminal labels.
+        Session titles and some blocked states need an agent integration that writes terminal labels.
         See the <a href="https://github.com/knthmn/herdr-idea-plugin#labels-and-agent-integrations">README</a>.</p>
         <p>This plugin is not affiliated with the herdr project.</p>
     ]]></description>

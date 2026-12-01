@@ -204,21 +204,16 @@ class SidebarPanel(private val project: Project, parent: Disposable) :
 
     /**
      * Opens [row] with focus. A [preview] is a single click: it shows a live row without focus, in
-     * the preview tab if the IDE uses one, and does not resume.
+     * the preview tab if the IDE uses one.
      */
     private fun open(row: Row, preview: Boolean = false) {
+        if (row.finished) return
         if (preview) {
             val hc = hc ?: return
-            if (row.finished) return
             val usePreview = UISettings.getInstance().openInPreviewTabIfPossible
             TerminalOpener.getInstance(project).open(hc, row, usePreview, focus = false)
             return
         }
-        if (row.canResume && HerdrSettings.getInstance().resumeOnClick) {
-            SessionActions.getInstance(project).resume(row)
-            return
-        }
-        if (row.finished) return
         val hc =
             hc
                 ?: run {
